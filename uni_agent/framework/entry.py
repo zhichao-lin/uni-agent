@@ -29,6 +29,33 @@ from verl.workers.config import HFModelConfig, RolloutConfig
 
 _DEFAULT_FRAMEWORK_CLASS = "uni_agent.framework.framework.GatewayAgentFramework"
 
+
+def _ensure_nvrx_version_attr() -> None:
+    """Backfill NVRx ``__version__`` before this worker unpickles a Megatron batch.
+
+    The NPU ``nvidia-resiliency-ext`` package is a namespace module without
+    ``__version__``. Megatron reads that attribute at import time. Training
+    workers get the same backfill from MegatronAdaptor; this rollout actor does
+    not import the adaptor, so TensorDict unpickling would otherwise raise
+    ``AttributeError``.
+    """
+    try:
+        from megatron_adaptor.patches.megatron.nvrx_compat import patch_nvrx_version_attr
+
+        patch_nvrx_version_attr()
+        return
+    except ImportError:
+        pass
+    try:
+        import nvidia_resiliency_ext as nvrx
+    except (ImportError, ModuleNotFoundError):
+        return
+    if not hasattr(nvrx, "__version__"):
+        nvrx.__version__ = "999.999.999"
+
+
+_ensure_nvrx_version_attr()
+
 # Upper bound on actor construction. Exceeding it means construction is stuck.
 _FRAMEWORK_READY_TIMEOUT_SECONDS = 600.0
 
