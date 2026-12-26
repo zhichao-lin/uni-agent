@@ -19,7 +19,7 @@ done
 
 [[ $(git -C "$SPECO_ROOT" rev-parse HEAD) = "$speco_commit" ]] || { echo "Use SpeCo $speco_commit" >&2; exit 2; }
 session="$UNI_AGENT_ROOT/uni_agent/gateway/session/session.py"
-server="$VERL_SPECO_UPSTREAM_ROOT/verl/workers/rollout/vllm_rollout/vllm_async_server.py"
+server="$VERL_SPECO_UPSTREAM_ROOT/verl/workers/rollout/vllm/vllm_async_server.py"
 if ! grep -qF 'rollout_session_sampling_params(' "$session" ||
    ! grep -qF 'rollout_session_trajectory_fields(' "$session" ||
    ! grep -qF 'bind_rolling_capture_target(' "$server"; then
